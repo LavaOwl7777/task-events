@@ -5,9 +5,7 @@
 export function createButton() {
     const button = document.createElement('button');
     button.textContent = 'Удали меня';
-    button.addEventListener('click', () => {
-        button.remove();
-    });
+    button.addEventListener('click', () => button.remove());
     document.body.appendChild(button);
 }
 
@@ -22,9 +20,9 @@ export function createArrList(arr) {
     for (const item of arr) {
         const li = document.createElement('li');
         li.textContent = item;
-        li.addEventListener('mouseover', () => {
-            li.setAttribute('title', li.textContent);
-        });
+        li.addEventListener('mouseover', () =>
+            li.setAttribute('title', li.textContent),
+        );
         ul.appendChild(li);
     }
 
@@ -41,17 +39,19 @@ export function createArrList(arr) {
 */
 export function createLink() {
     const a = document.createElement('a');
-    a.setAttribute('href', 'https://tensor.ru/');
+    a.href = 'https://tensor.ru/';
     a.textContent = 'tensor';
-    let isClicked = false;
-    a.addEventListener('click', (e) => {
-        if (!isClicked) {
-            isClicked = true;
-            e.preventDefault();
-            a.textContent = `${a.textContent} ${a.getAttribute('href')}`;
-        }
-    });
-    document.body.appendChild(a);
+
+    a.addEventListener(
+        'click',
+        (event) => {
+            event.preventDefault();
+            a.textContent += ` ${a.href}`;
+        },
+        { once: true },
+    );
+
+    document.body.append(a);
 }
 
 /*
@@ -67,26 +67,23 @@ export function createLink() {
       Клик по новому li также добавляет восклицательный знак в конец текста.
 */
 export function createList() {
-    const ul = document.createElement('ul');
-    const li = document.createElement('li');
-    li.textContent = 'Пункт';
-    ul.appendChild(li);
-
+    const list = document.createElement('ul');
     const button = document.createElement('button');
     button.textContent = 'Добавить пункт';
 
-    ul.addEventListener('click', (e) => {
-        if (e.target.tagName === 'LI') {
-            e.target.textContent = `${e.target.textContent}!`;
+    function addItem() {
+        const item = document.createElement('li');
+        item.textContent = 'Пункт';
+        list.append(item);
+    }
+
+    list.addEventListener('click', (event) => {
+        if (event.target instanceof HTMLLIElement) {
+            event.target.textContent += '!';
         }
     });
+    button.addEventListener('click', addItem);
 
-    button.addEventListener('click', () => {
-        const newLi = document.createElement('li');
-        newLi.textContent = 'Пункт';
-        ul.appendChild(newLi);
-    });
-
-    document.body.appendChild(ul);
-    document.body.appendChild(button);
+    addItem();
+    document.body.append(list, button);
 }
